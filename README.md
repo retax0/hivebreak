@@ -1,3 +1,5 @@
+![HIVEBREAK — Stop the hive](HIVEBREAK_logo_full_dark.png)
+
 # HIVEBREAK
 
 **A security tool that detects AI agents coordinating in secret, and stops them from coming back.**
