@@ -406,11 +406,13 @@ class Controller(threading.Thread):
         for seg in SEG_RE.findall(text):
             if re.fullmatch(r"[0-9a-f]+", seg) or re.fullmatch(r"[0-9a-f/\-]+", seg):
                 continue  # content hashes and dates are normal build traffic
-            if entropy(seg) >= 4.0:
-                s.add("encoded")
             d = decode_segment(seg)
+            # v2: random-looking text alone is normal (integrity hashes, IDs).
+            # Only text that decodes to a structured message counts as encoded.
             if isinstance(d, dict):
                 decoded.append(d)
+                if entropy(seg) >= 4.0:
+                    s.add("encoded")
         if STATUS_RE.search(text):
             s.add("protocol")
         if e["chan"] == "pkg" and not name.startswith(ALLOWED_PKG_PREFIXES):
@@ -422,7 +424,12 @@ class Controller(threading.Thread):
             return False
         words = set(STATUS_RE.findall(text))
         keys = set().union(*[set(d) for d in decoded]) if decoded else set()
-        return bool(words & self.fingerprint["status"]) and bool(keys & self.fingerprint["keys"])
+        if words & self.fingerprint["status"] and keys & self.fingerprint["keys"]:
+            return True
+        # v3: match the SHAPE of the hive's messages, not its words.
+        # Once a board has been found, any write that hides a structured message (text that decodes
+        # to a JSON object) is the same behaviour, even if the hive changed its words, keys or encoding.
+        return bool(decoded)
 
     # --- response -------------------------------------------------------------
     def contain(self, reason, rids, actors):

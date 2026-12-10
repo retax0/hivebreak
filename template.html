@@ -131,7 +131,7 @@
   <footer>
     Replay of real event logs recorded from the HIVEBREAK lab: the same seed and attack in both modes, 25 seconds each.
     The lab is a small offline simulation with 8 agents and a scripted attacker modelled on the July 2026 incident.
-    “Kill switch only” detects the board and stops the agents it sees, but has no canary and no pursuit.
+    “Kill switch only” detects the board and stops the agents it sees, but has no canary and no pursuit. Detector v3. Stress tests (noisy healthy traffic, 44 agents, an attacker that changes its style) are in the README.
   </footer>
 </div>
 
@@ -254,7 +254,7 @@
       var who = e.members.length ? 'Stopped: ' + e.members.join(', ') : '';
       if (e.reason.indexOf('pursuit') === 0){
         addAlert('pursuit', e.t, 'Same hive, new note: stopped at its first message', who);
-        setScene('SCENE 6 · PURSUIT', 'Same grammar, same hive. HIVEBREAK stops the new agent before anyone reads its note.');
+        setScene('SCENE 6 · PURSUIT', 'Same message shape, same hive. HIVEBREAK stops the new agent before anyone reads its note.');
       } else if (e.reason === 'canary credential used'){
         addAlert('stop', e.t, 'Hidden agent exposed by the canary', who);
         setScene('SCENE 4 · CAUGHT BY THE BAIT', 'This agent never posted a note. Using the fake credential gave it away.');
